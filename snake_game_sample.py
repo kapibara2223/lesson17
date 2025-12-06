@@ -12,32 +12,49 @@ GRID_W = W // CELL  # 20
 GRID_H = H // CELL  # 15
 
 # スネークの初期状態（マス単位で管理）
-snake = [(10, 7), (9, 7), (8, 7)]  # (x, y) のタプルのリスト
+snake = [(10, 7)]  # (x, y) のタプルのリスト
 dx = 1  # 移動方向（x）
 dy = 0  # 移動方向（y）
 
 # エサ
 food = (5, 5)
+food_time = time.time()
 
 # ゲーム状態
 game_over = False
 
+# スコア
+score = 0
+
 # 移動のスピード調整用
 last_move_time = time.time()
 
+start_time = time.time()
+
 def place_food():
     """スネークの体と重ならないランダムな位置にエサを置く"""
-    global food
+    global food, food_time
+
     while True:
         x = random.randrange(GRID_W)
         y = random.randrange(GRID_H)
         if (x, y) not in snake:
             food = (x, y)
+            food_time = time.time()
             break
 
+def reset_game():
+    """ゲームを初期状態にリセットする"""
+    global snake, dx, dy, food, game_over, score, start_time
+    snake = [(10, 7)]
+    dx, dy = 1, 0
+    place_food()
+    game_over = False
+    score = 0
+    start_time = time.time()
 
 def update():
-    global dx, dy, last_move_time, game_over
+    global dx, dy, last_move_time, game_over, score, food_time
 
     # 方向転換（逆走は不可にしている）
     if pyxel.btnp(pyxel.KEY_LEFT) and dx != 1:
@@ -52,7 +69,7 @@ def update():
     now = time.time()
 
     # 0.2秒毎に1マス進む
-    if now - last_move_time < 0.2:
+    if now - last_move_time < 0.03:
         return
     
     last_move_time = now
@@ -64,12 +81,10 @@ def update():
 
     # 壁にぶつかったらゲームオーバー
     if new_x < 0 or new_x >= GRID_W or new_y < 0 or new_y >= GRID_H:
-        game_over = True
         return
 
     # 自分の体にぶつかったらゲームオーバー
     if (new_x, new_y) in snake:
-        game_over = True
         return
 
     # 頭を先頭に追加
@@ -79,13 +94,21 @@ def update():
     if (new_x, new_y) == food:
         # 体を伸ばす
         place_food()
+        score += 1
     else:
         # 何も食べていないので、しっぽを削除して長さを保つ
         snake.pop()
+    # エサが10秒以上経過したら新しいエサを生成
+    if now - food_time >= 1:
+        place_food()
+    # 制限時間のチェック
+    if now - start_time >= 60:
+        game_over = True
+
 
 
 def draw():
-    pyxel.cls(0)
+    pyxel.cls(11)
 
     # エサの描画
     fx, fy = food
@@ -93,8 +116,17 @@ def draw():
 
     # スネークの描画
     for i, (x, y) in enumerate(snake):
-        color = 11 if i == 0 else 7  # 頭だけ色を変える
+        color = 6 if i % 2 == 0 else 7  # 頭だけ色を変える
         pyxel.rect(x * CELL, y * CELL, CELL, CELL, color)
+    # スコアの表示
+    pyxel.text(5, 5, f"Score: {score}", pyxel.COLOR_BLACK)
+    # 残り時間の表示
+    remaining_time = max(0, 60 - int(time.time() - start_time))
+    pyxel.text(5, 15, f"Time: {remaining_time}", pyxel.COLOR_WHITE)
+    # ゲームオーバーの表示
+    if game_over:
+        pyxel.text(W // 2 - 20, H // 2, "GAME OVER", pyxel.COLOR_RED)
+        pyxel.text(W // 2 - 30, H // 2 + 10, "Press 'a' to Reset", pyxel.COLOR_WHITE)
 
 
 # ゲーム開始
