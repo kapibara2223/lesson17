@@ -1,6 +1,16 @@
 import pyxel
+import pygame
 import time
 import random
+
+# # Pygameの初期化
+# pygame.mixer.init()
+
+# # 音楽ファイルのロード
+# pygame.mixer.music.load("")  # ここに音楽ファイルのパスを指定
+
+# # 音楽の再生
+# pygame.mixer.music.play(-1)  # -1はループ再生
 
 # 画面サイズ
 W = 160
