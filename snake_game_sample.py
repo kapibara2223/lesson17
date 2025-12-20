@@ -55,6 +55,17 @@ def reset_game():
     score = 0
     start_time = time.time()
 
+def is_snake_stuck():
+    """スネークが動けなくなったかどうかをチェックする"""
+    head_x, head_y = snake[0]
+    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]  # 左、右、上、下
+    for dx, dy in directions:
+        new_x = head_x + dx
+        new_y = head_y + dy
+        if 0 <= new_x < GRID_W and 0 <= new_y < GRID_H and (new_x, new_y) not in snake:
+            return False  # 動ける方向がある
+    return True  # 動ける方向がない
+
 def update():
     global dx, dy, last_move_time, game_over, game_clear, score, food_time
 
@@ -77,7 +88,7 @@ def update():
     now = time.time()
 
     # 0.2秒毎に1マス進む
-    if now - last_move_time < 0.03:
+    if now - last_move_time < 0.07:
         return
     
     last_move_time = now
@@ -89,10 +100,6 @@ def update():
 
     # 壁にぶつかったらゲームオーバー
     if new_x < 0 or new_x >= GRID_W or new_y < 0 or new_y >= GRID_H:
-        return
-
-    # 自分の体にぶつかったらゲームオーバー
-    if (new_x, new_y) in snake:
         return
 
     # 頭を先頭に追加
@@ -113,7 +120,7 @@ def update():
     if now - food_time >= 3:
         place_food()
     # 制限時間のチェック
-    if now - start_time >= 120:
+    if now - start_time > 120:
         game_over = True
 
 
